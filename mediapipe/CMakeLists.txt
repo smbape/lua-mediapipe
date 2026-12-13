@@ -193,7 +193,7 @@ set(curl_tool_SOURCE_DIR "${mediapipe_BINARY_DIR}/curl_tool/curl_tool")
 file(REMOVE_RECURSE "${curl_tool_SOURCE_DIR}")
 
 execute_process(
-    COMMAND "${NODE_EXECUTABLE}" --unhandled-rejections=strict --trace-uncaught --trace-warnings scripts/copy_relocate_includes.js "${curl_SOURCE_DIR}" "${curl_tool_SOURCE_DIR}" ${curl_tool_SOURCE_FILES}
+    COMMAND "${NODE_EXECUTABLE}" --trace-uncaught --trace-warnings scripts/copy_relocate_includes.js "${curl_SOURCE_DIR}" "${curl_tool_SOURCE_DIR}" ${curl_tool_SOURCE_FILES}
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     COMMAND_ECHO STDERR
     COMMAND_ERROR_IS_FATAL ANY
@@ -203,7 +203,7 @@ set(curl_tool_BINARY_FILES lib/curl_config.h)
 list(APPEND curl_tool_SOURCE_FILES ${curl_tool_BINARY_FILES})
 
 execute_process(
-    COMMAND "${NODE_EXECUTABLE}" --unhandled-rejections=strict --trace-uncaught --trace-warnings scripts/copy_relocate_includes.js "${curl_BINARY_DIR}" "${curl_tool_SOURCE_DIR}" ${curl_tool_BINARY_FILES}
+    COMMAND "${NODE_EXECUTABLE}" --trace-uncaught --trace-warnings scripts/copy_relocate_includes.js "${curl_BINARY_DIR}" "${curl_tool_SOURCE_DIR}" ${curl_tool_BINARY_FILES}
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     COMMAND_ECHO STDERR
     COMMAND_ERROR_IS_FATAL ANY
@@ -245,7 +245,7 @@ file(
 # Therefore, add a custom command to run the script a build time
 set(MEDIAPIPE_REPOSITORIES_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/third_party/repositories.bzl")
 set(MEDIAPIPE_REPOSITORIES_gen_cmd
-    "${NODE_EXECUTABLE}" --unhandled-rejections=strict --trace-uncaught --trace-warnings scripts/configure_bazel.js
+    "${NODE_EXECUTABLE}" --trace-uncaught --trace-warnings scripts/configure_bazel.js
 )
 add_custom_command(OUTPUT "${MEDIAPIPE_REPOSITORIES_OUTPUT}"
     COMMAND           "${CMAKE_COMMAND}" -E echo ${MEDIAPIPE_REPOSITORIES_gen_cmd}

@@ -7,7 +7,7 @@ namespace mediapipe::tasks::components::containers {
 	concept IsNumber = std::integral<T> || std::floating_point<T>;
 
 	template<IsNumber T>
-	inline bool is_optional_equal(const std::optional<T>& a, const std::optional<T>& b) {
+	bool is_optional_equal(const std::optional<T>& a, const std::optional<T>& b) {
 		if (!a.has_value()) {
 			return !b.has_value() || b.value() == 0;
 		}
@@ -27,7 +27,7 @@ namespace mediapipe::tasks::components::containers {
 	};
 
 	template<HasEmptyMethod T>
-	inline bool is_optional_equal(const std::optional<T>& a, const std::optional<T>& b) {
+	bool is_optional_equal(const std::optional<T>& a, const std::optional<T>& b) {
 		if (!a.has_value()) {
 			return !b.has_value() || b->empty();
 		}

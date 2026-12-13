@@ -31,25 +31,25 @@ namespace opencv_lua {
 	// ================================
 
 	template<typename T>
-	inline std::enable_if_t<is_usertype_v<T>, std::shared_ptr<T>> lua_to(lua_State* L, int index, std::shared_ptr<T>*, bool& is_valid);
+	std::enable_if_t<is_usertype_v<T>, std::shared_ptr<T>> lua_to(lua_State* L, int index, std::shared_ptr<T>*, bool& is_valid);
 
 	template<typename T>
-	inline std::enable_if_t<is_usertype_v<T>, std::shared_ptr<T>> lua_to(lua_State* L, int index, T* ptr, bool& is_valid);
+	std::enable_if_t<is_usertype_v<T>, std::shared_ptr<T>> lua_to(lua_State* L, int index, T* ptr, bool& is_valid);
 
 	template<typename T>
-	inline std::enable_if_t<is_usertype_v<T>, T*> lua_to(lua_State* L, int index, T**, bool& is_valid);
+	std::enable_if_t<is_usertype_v<T>, T*> lua_to(lua_State* L, int index, T**, bool& is_valid);
 
 	template<typename T>
-	inline std::enable_if_t<is_usertype_v<T>, void> lua_push(lua_State* L, T* ptr);
+	std::enable_if_t<is_usertype_v<T>, void> lua_push(lua_State* L, T* ptr);
 
 	template<typename T>
-	inline std::enable_if_t<is_usertype_v<T>, void> lua_push(lua_State* L, const T* ptr);
+	std::enable_if_t<is_usertype_v<T>, void> lua_push(lua_State* L, const T* ptr);
 
 	template<typename T>
-	inline std::enable_if_t<is_usertype_v<T>, void> lua_push(lua_State* L, T&& obj);
+	std::enable_if_t<is_usertype_v<T>, void> lua_push(lua_State* L, T&& obj);
 
 	template<typename T>
-	inline std::enable_if_t<is_usertype_v<T>, void> lua_push(lua_State* L, const T& obj);
+	std::enable_if_t<is_usertype_v<T>, void> lua_push(lua_State* L, const T& obj);
 
 
 	// ================================
@@ -57,10 +57,10 @@ namespace opencv_lua {
 	// ================================
 
 	template<typename T>
-	inline std::enable_if_t<!is_usertype_v<T>, std::shared_ptr<T>> lua_to(lua_State* L, int index, std::shared_ptr<T>*, bool& is_valid);
+	std::enable_if_t<!is_usertype_v<T>, std::shared_ptr<T>> lua_to(lua_State* L, int index, std::shared_ptr<T>*, bool& is_valid);
 
 	template<typename T>
-	inline void lua_push(lua_State* L, const std::shared_ptr<T>& ptr);
+	void lua_push(lua_State* L, const std::shared_ptr<T>& ptr);
 
 
 	// ================================
@@ -206,7 +206,7 @@ namespace {
 
 #ifdef _MSC_VER
 	template <typename char_type>
-	inline bool null_or_empty(const char_type* s) {
+	bool null_or_empty(const char_type* s) {
 		return s == nullptr || *s == 0;
 	}
 

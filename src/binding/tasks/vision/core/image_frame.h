@@ -22,7 +22,7 @@ namespace mediapipe::lua {
 	[[nodiscard]] absl::StatusOr<std::shared_ptr<ImageFrame>> CreateImageFrame(const std::string& file_name);
 
 	template<typename... Args>
-	[[nodiscard]] inline absl::StatusOr<std::shared_ptr<Image>> CreateImage(Args&&... args) {
+	[[nodiscard]] absl::StatusOr<std::shared_ptr<Image>> CreateImage(Args&&... args) {
 		MP_ASSIGN_OR_RETURN(auto shared_ptr, CreateImageFrame(std::forward<Args>(args)...));
 		return std::make_shared<Image>(shared_ptr);
 	}

@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.25)
 
-set(mediapipe_INSTALL_DIR "${CMAKE_INSTALL_PREFIX}/${LIBRAY_DESTINATION}/mediapipe_lua")
+cmake_path(ABSOLUTE_PATH LIBRAY_DESTINATION BASE_DIRECTORY "${CMAKE_INSTALL_PREFIX}" NORMALIZE OUTPUT_VARIABLE mediapipe_INSTALL_DIR)
+
+set(mediapipe_INSTALL_DIR "${LIBRAY_DESTINATION}/mediapipe_lua")
 
 function(install_file src dst)
     cmake_path(GET dst PARENT_PATH dst_parent)
@@ -44,7 +46,7 @@ foreach(item IN LISTS source_FILES)
 endforeach()
 
 if (NOT (WIN32 OR ENABLE_REPAIR))
-    set(lib_FILEPATH "${CMAKE_INSTALL_PREFIX}/${LIBRAY_DESTINATION}/mediapipe_lua.so")
+    set(lib_FILEPATH "${LIBRAY_DESTINATION}/mediapipe_lua.so")
 
     message(STATUS "Set non-toolchain portion of runtime path of \"${lib_FILEPATH}\" to \"$ORIGIN\"")
     execute_process(

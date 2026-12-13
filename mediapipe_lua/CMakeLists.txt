@@ -162,6 +162,39 @@ set(BAZEL_BUILD_OPTIONS
     "--python_path=${Python3_EXECUTABLE}"
 )
 
+# --- MSVC toolset ---------------------------------------------------------
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    # <BAZEL_VC>/Tools/MSVC/<BAZEL_VC_FULL_VERSION>/bin/Host<arch>/<arch>/cl.exe
+    if(NOT CMAKE_CXX_COMPILER MATCHES "^(.*/[Vv][Cc])/[Tt]ools/MSVC/([0-9]+\\.[0-9]+\\.[0-9]+)/")
+        message(FATAL_ERROR "Unexpected cl.exe location: ${CMAKE_CXX_COMPILER}")
+    endif()
+    cmake_path(NATIVE_PATH CMAKE_MATCH_1 NORMALIZE BAZEL_VC)
+    set(BAZEL_VC_FULL_VERSION "${CMAKE_MATCH_2}")
+
+    # --- Windows SDK ----------------------------------------------------------
+    if(CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION)            # Visual Studio generators
+        set(BAZEL_WINSDK_FULL_VERSION "${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}")
+    elseif(DEFINED ENV{WindowsSDKVersion})                 # Ninja/Makefiles from a vcvars shell
+        string(REGEX REPLACE "[\\/]+$" "" BAZEL_WINSDK_FULL_VERSION "$ENV{WindowsSDKVersion}")
+    elseif(CMAKE_RC_COMPILER MATCHES "/bin/(10\\.[0-9]+\\.[0-9]+\\.[0-9]+)/")   # fallback
+        set(BAZEL_WINSDK_FULL_VERSION "${CMAKE_MATCH_1}")
+    elseif(CMAKE_MT MATCHES "/bin/(10\\.[0-9]+\\.[0-9]+\\.[0-9]+)/")
+        set(BAZEL_WINSDK_FULL_VERSION "${CMAKE_MATCH_1}")
+    else()
+        message(FATAL_ERROR "Could not determine the Windows SDK version")
+    endif()
+
+    message(STATUS "BAZEL_VC=${BAZEL_VC}")
+    message(STATUS "BAZEL_VC_FULL_VERSION=${BAZEL_VC_FULL_VERSION}")
+    message(STATUS "BAZEL_WINSDK_FULL_VERSION=${BAZEL_WINSDK_FULL_VERSION}")
+
+    list(APPEND BAZEL_BUILD_OPTIONS
+        "--repo_env=BAZEL_VC=${BAZEL_VC}"
+        "--repo_env=BAZEL_VC_FULL_VERSION=${BAZEL_VC_FULL_VERSION}"
+        "--repo_env=BAZEL_WINSDK_FULL_VERSION=${BAZEL_WINSDK_FULL_VERSION}"
+    )
+endif()
+
 if (WITH_CUDNN AND NOT WITH_CUDA)
     set(WITH_CUDA ON)
 endif()
@@ -386,7 +419,7 @@ add_custom_command(OUTPUT "${mediapipe_source_OUTPUT}"
 )
 add_custom_target(${target_name}_mediapipe_source DEPENDS "${mediapipe_source_OUTPUT}" ${MEDIAPIPE_REPOSITORIES_DEPENDS})
 
-set(src_gen_cmd "${NODE_EXECUTABLE}" --unhandled-rejections=strict --trace-uncaught --trace-warnings generator/index.js)
+set(src_gen_cmd "${NODE_EXECUTABLE}" --trace-uncaught --trace-warnings generator/index.js)
 
 file(GLOB_RECURSE project_source_headers
     "${relative_SOURCE_DIR}src/*.h"
@@ -412,6 +445,7 @@ add_custom_command(OUTPUT "${generated_OUTPUT}"
 add_custom_target(${target_name}_generated DEPENDS "${generated_OUTPUT}")
 
 file(GLOB_RECURSE project_rules_files
+    "${relative_SOURCE_DIR}BUILD"
     "${relative_SOURCE_DIR}rules_impl/*"
     "${relative_SOURCE_DIR}scripts/configure_bazel.js"
 )
@@ -552,19 +586,50 @@ if (WITH_LUA_ROCKS)
     include(../cmake/set_startup_project.cmake)
 endif()
 
+# Check for undefined symbols in linux
+# If we use -Wl,--no-undefined, the generated shared library will look for lua symbols,
+# which it will not found because we do not link against the lua library to allow different lua libraries name (luajit and lua).
+# Instead, we build an empty executable that link against the generated shared libray and the lua library,
+# and we check for undefined symbols in shared libraries  linked against with -Wl,--no-allow-shlib-undefined.
+# -Wl,--no-as-needed will keep the generated shared library wether our executable uses it's symbols or not
+if (UNIX AND NOT APPLE)
+    set(link_check_target link_check_${target_name})
+
+    set(link_check_source "${CMAKE_CURRENT_BINARY_DIR}/link_check_target.c")
+    if(NOT EXISTS "${link_check_source}")
+        file(WRITE "${link_check_source}" "int main(void) { return 0; }\n")
+    endif()
+
+    add_executable(${link_check_target} "${link_check_source}")
+    add_dependencies(${link_check_target} ${target_name})
+
+    # The module is given as "-Wl,<path>": a bare path would be rewritten by CMake into
+    # "-L<dir> -l<name>", which looks for lib<name>.so and misses our unprefixed module.
+    target_link_libraries(${link_check_target} PRIVATE
+        -Wl,--no-allow-shlib-undefined
+        -Wl,--no-as-needed "-Wl,${TARGET_FILE}"
+        ${LUA_LIBRARIES}
+        ${OpenCV_LIBS}
+        libcurl
+        ZLIB::ZLIB
+        ZSTD::ZSTD
+    )
+endif()
+
 # ===============
 # Mediapipe Lua Install
 # ===============
 if (WITH_LUA_ROCKS)
-    file(RELATIVE_PATH INST_LIBDIR "${CMAKE_INSTALL_PREFIX}" "${LUA_INSTALL_LIBDIR}")
-    file(RELATIVE_PATH INST_LUADIR "${CMAKE_INSTALL_PREFIX}" "${LUA_INSTALL_LUADIR}")
-
-    set(LIBRAY_DESTINATION "${INST_LIBDIR}")
-    set(ARCHIVE_DESTINATION "${INST_LIBDIR}/${target_name}/devel/lib")
-    set(LUAMOD_DESTINATION "${INST_LUADIR}")
+    set(LIBRAY_DESTINATION "${LUA_INSTALL_LIBDIR}")
+    set(ARCHIVE_DESTINATION "${LUA_INSTALL_LIBDIR}/${target_name}/devel/lib")
+    set(CMAKE_CONFIG_INSTALL_PATH "${LUA_INSTALL_LIBDIR}/${target_name}/devel/lib/cmake")
+    cmake_path(RELATIVE_PATH CMAKE_CONFIG_INSTALL_PATH BASE_DIRECTORY "${LUA_INSTALL_PREFIX}" OUTPUT_VARIABLE CMAKE_CONFIG_DESTINATION)
+    set(LUAMOD_DESTINATION "${LUA_INSTALL_LUADIR}")
 else()
     set(LIBRAY_DESTINATION "${CMAKE_INSTALL_LIBDIR}")
     set(ARCHIVE_DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+    set(CMAKE_CONFIG_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake")
+    set(CMAKE_CONFIG_INSTALL_PATH "${CMAKE_INSTALL_LIBDIR}/cmake")
     set(LUAMOD_DESTINATION "lua")
 endif()
 
@@ -586,6 +651,7 @@ set(TARGET_EXPORT_NAME ${TARGET_EXPORT_NAME})
 set(LIBRAY_DESTINATION ${LIBRAY_DESTINATION})
 set(ARCHIVE_DESTINATION ${ARCHIVE_DESTINATION})
 set(CMAKE_CONFIG_DESTINATION ${CMAKE_CONFIG_DESTINATION})
+set(CMAKE_CONFIG_INSTALL_PATH ${CMAKE_CONFIG_INSTALL_PATH})
 set(LUAMOD_DESTINATION ${LUAMOD_DESTINATION})
 ")
 

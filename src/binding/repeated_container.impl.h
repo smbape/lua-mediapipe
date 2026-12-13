@@ -41,21 +41,21 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element>
-	[[nodiscard]] inline absl::StatusOr<Element*> RepeatedField_AddMessage(RepeatedPtrField<Element>* repeatedField, const Element* message) {
+	[[nodiscard]] absl::StatusOr<Element*> RepeatedField_AddMessage(RepeatedPtrField<Element>* repeatedField, const Element* message) {
 		Element* sub_message = repeatedField->Add();
 		sub_message->MergeFrom(*message);
 		return sub_message;
 	}
 
 	template<typename Element>
-	[[nodiscard]] inline absl::StatusOr<Element*> RepeatedField_AddMessage(lua_State* L, RepeatedPtrField<Element>* repeatedField, std::map<std::string, ::LUA_MODULE_NAME::Object>& attrs) {
+	[[nodiscard]] absl::StatusOr<Element*> RepeatedField_AddMessage(lua_State* L, RepeatedPtrField<Element>* repeatedField, std::map<std::string, ::LUA_MODULE_NAME::Object>& attrs) {
 		Element* sub_message = repeatedField->Add();
 		MP_RETURN_IF_ERROR(cmessage::InitAttributes(L, *sub_message, attrs));
 		return sub_message;
 	}
 
 	template<typename Element, typename _Tp>
-	[[nodiscard]] inline absl::Status RepeatedField_SpliceScalar(_Tp* repeatedField, std::vector<Element>& list, ssize_t start, ssize_t deleteCount) {
+	[[nodiscard]] absl::Status RepeatedField_SpliceScalar(_Tp* repeatedField, std::vector<Element>& list, ssize_t start, ssize_t deleteCount) {
 		MP_ASSIGN_OR_RETURN(auto prepared, RepeatedField_PrepareSplice(repeatedField, list, start, deleteCount));
 		if (!prepared) {
 			return absl::OkStatus();
@@ -71,7 +71,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element, typename _Tp>
-	[[nodiscard]] inline absl::Status RepeatedField_SpliceScalar(_Tp* repeatedField, std::vector<Element>& list, ssize_t start) {
+	[[nodiscard]] absl::Status RepeatedField_SpliceScalar(_Tp* repeatedField, std::vector<Element>& list, ssize_t start) {
 		auto field_size = repeatedField->size();
 		if (start < 0) {
 			start += field_size;
@@ -102,7 +102,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element>
-	[[nodiscard]] inline absl::Status RepeatedField_SpliceMessage(
+	[[nodiscard]] absl::Status RepeatedField_SpliceMessage(
 		RepeatedPtrField<Element>* repeatedField,
 		std::vector<std::shared_ptr<Element>>& list,
 		ssize_t start
@@ -115,7 +115,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element, typename _Tp>
-	inline void RepeatedField_SliceScalar(
+	void RepeatedField_SliceScalar(
 		_Tp* repeatedField,
 		std::vector<Element>& list,
 		ssize_t start,
@@ -132,7 +132,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element, typename _Tp>
-	inline void RepeatedField_SliceScalar(
+	void RepeatedField_SliceScalar(
 		_Tp* repeatedField,
 		std::vector<Element>& list,
 		ssize_t start
@@ -145,7 +145,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element>
-	inline void RepeatedField_SliceMessage(
+	void RepeatedField_SliceMessage(
 		RepeatedPtrField<Element>* repeatedField,
 		std::vector<std::shared_ptr<Element>>& list,
 		ssize_t start,
@@ -162,7 +162,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element>
-	inline void RepeatedField_SliceMessage(
+	void RepeatedField_SliceMessage(
 		RepeatedPtrField<Element>* repeatedField,
 		std::vector<std::shared_ptr<Element>>& list,
 		ssize_t start
@@ -175,7 +175,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename _Tp>
-	inline void RepeatedField_ExtendScalar(
+	void RepeatedField_ExtendScalar(
 		_Tp* repeatedField,
 		const _Tp& items
 	) {
@@ -185,7 +185,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element, typename _Tp>
-	inline void RepeatedField_ExtendScalar(
+	void RepeatedField_ExtendScalar(
 		_Tp* repeatedField,
 		const std::vector<Element>& items
 	) {
@@ -195,7 +195,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element>
-	[[nodiscard]] inline absl::Status RepeatedField_ExtendMessage(
+	[[nodiscard]] absl::Status RepeatedField_ExtendMessage(
 		RepeatedPtrField<Element>* repeatedField,
 		const std::vector<std::shared_ptr<Element>>& items
 	) {
@@ -205,7 +205,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element>
-	[[nodiscard]] inline absl::Status RepeatedField_ExtendMessage(
+	[[nodiscard]] absl::Status RepeatedField_ExtendMessage(
 		RepeatedPtrField<Element>* repeatedField,
 		const RepeatedPtrField<Element>& items
 	) {
@@ -215,7 +215,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element>
-	[[nodiscard]] inline absl::Status RepeatedField_ExtendMessage(
+	[[nodiscard]] absl::Status RepeatedField_ExtendMessage(
 		lua_State* L,
 		RepeatedPtrField<Element>* repeatedField,
 		const std::vector<::LUA_MODULE_NAME::Object>& items
@@ -238,7 +238,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element, typename _Tp>
-	[[nodiscard]] inline absl::Status RepeatedField_InsertScalar(_Tp* repeatedField, ssize_t index, const Element& item) {
+	[[nodiscard]] absl::Status RepeatedField_InsertScalar(_Tp* repeatedField, ssize_t index, const Element& item) {
 		int field_size = repeatedField->size();
 		if (index < 0) {
 			index += field_size;
@@ -256,7 +256,7 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element>
-	[[nodiscard]] inline absl::Status RepeatedField_InsertMessage(RepeatedPtrField<Element>* repeatedField, ssize_t index, const Element* item) {
+	[[nodiscard]] absl::Status RepeatedField_InsertMessage(RepeatedPtrField<Element>* repeatedField, ssize_t index, const Element* item) {
 		int field_size = repeatedField->size();
 		if (index < 0) {
 			index += field_size;
@@ -274,21 +274,21 @@ namespace google::protobuf::lua {
 	}
 
 	template<typename Element, typename _Tp>
-	[[nodiscard]] inline absl::StatusOr<Element> RepeatedField_PopScalar(_Tp* repeatedField, ssize_t index) {
+	[[nodiscard]] absl::StatusOr<Element> RepeatedField_PopScalar(_Tp* repeatedField, ssize_t index) {
 		std::vector<Element> list;
 		MP_RETURN_IF_ERROR(RepeatedField_SpliceScalar(repeatedField, list, index, 1));
 		return list[0];
 	}
 
 	template<typename Element>
-	[[nodiscard]] inline absl::StatusOr<std::shared_ptr<Element>> RepeatedField_PopMessage(RepeatedPtrField<Element>* repeatedField, ssize_t index) {
+	[[nodiscard]] absl::StatusOr<std::shared_ptr<Element>> RepeatedField_PopMessage(RepeatedPtrField<Element>* repeatedField, ssize_t index) {
 		std::vector<std::shared_ptr<Element>> list;
 		MP_RETURN_IF_ERROR(RepeatedField_SpliceMessage(repeatedField, list, index, 1));
 		return list[0];
 	}
 
 	template<typename _Tp>
-	inline void RepeatedField_Reverse(_Tp* repeatedField) {
+	void RepeatedField_Reverse(_Tp* repeatedField) {
 		int field_size = repeatedField->size();
 		for (int i = 0; i < field_size / 2; i++) {
 			repeatedField->SwapElements(i, field_size - 1 - i);

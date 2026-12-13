@@ -49,7 +49,7 @@ namespace mediapipe::lua {
 	}
 
 	template<typename T>
-	[[nodiscard]] inline absl::Status ParseProto(const std::string& proto_str, T& proto) {
+	[[nodiscard]] absl::Status ParseProto(const std::string& proto_str, T& proto) {
 		MP_ASSERT_RETURN_IF_ERROR(ParseTextProto<T>(proto_str, &proto), "Failed to parse: " << proto_str);
 		return absl::OkStatus();
 	}

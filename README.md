@@ -15,6 +15,7 @@ Therefore the [Mediapipe documentation](https://github.com/google-ai-edge/mediap
 - [Installation](#installation)
   - [Prerequisites to source rock install](#prerequisites-to-source-rock-install)
     - [Windows](#windows)
+      - [Install Visual Studio Build Tools 2026 18.5.3](#install-visual-studio-build-tools-2026-1853)
     - [Linux](#linux)
       - [Debian, Ubuntu](#debian-ubuntu)
       - [Fedora](#fedora)
@@ -66,8 +67,24 @@ Prebuilt binaries are available for [LuaJIT 2.1](https://luajit.org/) and [Lua 5
   - Install [NodeJS](https://nodejs.org/en/download/current)
   - Install [Python 3.9...<3.13](https://www.python.org/downloads/)
   - Install [Bazelisk](https://github.com/bazelbuild/bazelisk)
-  - Install [Visual Studio 2026 with .NET Desktop and C++ Desktop](https://visualstudio.microsoft.com/fr/downloads/)
-  - In your windows search, search and open the `x64 Native Tools Command Prompt for VS`
+
+##### Install Visual Studio Build Tools 2026 18.5.3
+
+Newer versions of MSVC fail to compile mediapipe on Windows due to a [bug](https://developercommunity.visualstudio.com/t/MSVC-C20-rejects-string_view-variable/11191839).
+MSVC 14.50.35717 is known to work and is the default version of Visual Studio 18.5.3.
+
+Download [Visual Studio Build Tools 2026 18.5.3](https://download.visualstudio.microsoft.com/download/pr/eda57e63-4ef4-4a51-bd9b-b9874e868677/8a584adca51930a68a053bb7471f044e7e7857e28934c78cfb166e7910c2849d/vs_BuildTools.exe) from the [Visual Studio 2026 Release History](https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-history) page.
+
+Install it in a specific folder and with a nickname to distinguish it from other Visual Stuio installations
+
+```powershell
+.\vs_BuildTools.exe --installPath 'C:\Program Files\Microsoft Visual Studio\18\BuildTools-18.5.3' --nickname 18.5.3 --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --addProductLang en-US
+```
+
+Do not update that installation.
+
+In your windows search, search and open the `x64 Native Tools Command Prompt for VS (18.5.3)`
+
 
 #### Linux
 

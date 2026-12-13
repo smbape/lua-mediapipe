@@ -68,7 +68,7 @@ index f5b631305..6e4e0748a 100644
  
  register_toolchains("@nodejs_toolchains//:all")
 diff --git a/WORKSPACE b/WORKSPACE
-index c353b11b3..821b8dc69 100644
+index c353b11b3..5aaa03531 100644
 --- a/WORKSPACE
 +++ b/WORKSPACE
 @@ -8,6 +8,11 @@ bind(
@@ -106,7 +106,19 @@ index c353b11b3..821b8dc69 100644
      },
  )
  
-@@ -470,14 +484,16 @@ http_archive(
+@@ -409,8 +423,9 @@ http_archive(
+ http_archive(
+     name = "pffft",
+     build_file = "@//third_party:pffft.BUILD",
+-    strip_prefix = "jpommier-pffft-7c3b5a7dc510",
+-    urls = ["https://bitbucket.org/jpommier/pffft/get/7c3b5a7dc510.zip"],
++    sha256 = "e7e95e930fcaaeeef3c70d23f4d280fcbdd3767c7a2fdb6a7c8ef27157d13ae9",
++    strip_prefix = "pffft-1.3.2",
++    urls = ["https://github.com/marton78/pffft/archive/refs/tags/v1.3.2.tar.gz"],
+ )
+ 
+ # Sentencepiece
+@@ -470,14 +485,16 @@ http_archive(
      url = "https://github.com/ceres-solver/ceres-solver/archive/123fba61cf2611a3c8bddc9d91416db26b10b558.zip",
  )
  
@@ -125,7 +137,7 @@ index c353b11b3..821b8dc69 100644
      name = "linux_opencv",
      build_file = "@//third_party:opencv_linux.BUILD",
      path = "/usr",
-@@ -489,7 +505,8 @@ new_local_repository(
+@@ -489,7 +506,8 @@ new_local_repository(
      path = "/usr",
  )
  
@@ -135,7 +147,7 @@ index c353b11b3..821b8dc69 100644
      name = "macos_opencv",
      build_file = "@//third_party:opencv_macos.BUILD",
      # For local MacOS builds, the path should point to an opencv@3 installation.
-@@ -504,7 +521,8 @@ new_local_repository(
+@@ -504,7 +522,8 @@ new_local_repository(
      path = "/usr/local/opt/ffmpeg",
  )
  
@@ -145,7 +157,7 @@ index c353b11b3..821b8dc69 100644
      name = "windows_opencv",
      build_file = "@//third_party:opencv_windows.BUILD",
      path = "C:\\opencv\\build",
-@@ -517,7 +535,8 @@ new_local_repository(
+@@ -517,7 +536,8 @@ new_local_repository(
      path = ".",
  )
  
@@ -155,7 +167,7 @@ index c353b11b3..821b8dc69 100644
      name = "android_opencv",
      build_file = "@//third_party:opencv_android.BUILD",
      strip_prefix = "OpenCV-android-sdk",
-@@ -529,7 +548,8 @@ http_archive(
+@@ -529,7 +549,8 @@ http_archive(
  # trigger duplicate symbol errors in the linking stage of building a mediapipe ios app.
  # To get a higher version of OpenCV for iOS, opencv2.framework needs to be built from source with
  # '-DBUILD_PROTOBUF=OFF -DBUILD_opencv_dnn=OFF'.
@@ -998,6 +1010,51 @@ index 000000000..5d5e26733
 + };
 + }  // namespace json_internal
 + }  // namespace protobuf
+diff --git a/third_party/pffft.BUILD b/third_party/pffft.BUILD
+index 710de7646..e739ec8c2 100644
+--- a/third_party/pffft.BUILD
++++ b/third_party/pffft.BUILD
+@@ -1,8 +1,10 @@
++load("@rules_cc//cc:defs.bzl", "cc_library")
++
+ package(default_visibility = ["//visibility:public"])
+ 
+ licenses(["notice"])  # FFTPACKv5 License.
+ 
+-exports_files(["LICENSE"])
++exports_files(["LICENSE.txt"])
+ 
+ config_setting(
+     name = "android-armv7",
+@@ -14,8 +16,15 @@ config_setting(
+ 
+ cc_library(
+     name = "pffft",
+-    srcs = ["pffft.c"],
+-    hdrs = ["pffft.h"],
++    srcs = [
++        "src/pffft.c",
++        "src/pffft_common.c",
++        "src/pffft_priv_impl.h",
++        "src/sse2neon.h",
++    ] + glob([
++        "src/simd/*.h",
++    ]),
++    hdrs = ["include/pffft/pffft.h"],
+     copts = select({
+         "@bazel_tools//src/conditions:windows": [
+             "/D_USE_MATH_DEFINES",
+@@ -29,5 +38,10 @@ cc_library(
+         ],
+         "//conditions:default": [],
+     }),
++    defines = ["PFFFT_STATIC_DEFINE"],
++    includes = [
++        "include",
++        "include/pffft",
++    ],
+     visibility = ["//visibility:public"],
+ )
 diff --git a/third_party/pthreadpool_build_fixes.diff b/third_party/pthreadpool_build_fixes.diff
 new file mode 100644
 index 000000000..38d8f0f90

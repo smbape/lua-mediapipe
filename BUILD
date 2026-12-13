@@ -66,6 +66,7 @@ cc_binary(
     name = OUTPUT_NAME,
     deps = [ ":" + OUTPUT_NAME + "_lib" ],
     linkshared = True,
+
 )
 
 alias(

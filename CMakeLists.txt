@@ -2,6 +2,27 @@ cmake_minimum_required(VERSION 3.25)
 
 project(mediapipe LANGUAGES C CXX)
 
+if(WITH_LUA_ROCKS)
+    # We want to control what goes into the rock.
+    # We have no control of what other cmake projects install.
+    # Those cmake projects install their files in CMAKE_INSTALL_PREFIX.
+    # To control what goes into the rock, the CMAKE_INSTALL_PREFIX is changed to a throwaway directory
+    # and we use LUA_INSTALL_PREFIX, LUA_INSTALL_LIBDIR and LUA_INSTALL_LUADIR variables as install ``DESTINATION`` directories
+    set(CMAKE_INSTALL_PREFIX "${CMAKE_BINARY_DIR}/unused-install" CACHE PATH
+        "Throwaway install prefix path to avoid shipping unecessary files when packaging the rock file" FORCE)
+
+    # Tell other cmake projects to not choose their own default CMAKE_INSTALL_PREFIX
+    set(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT OFF)
+
+    # Luarocks passes Windows paths with backslashes which will not be recognized as valid caracters when used in install(CODE)
+    # More over, CMP0177 policy ``NEW`` behavior will normalize all ``DESTINATION`` keyword of the install() command
+    # To avoid invalid character errors in install(CODE) and be consistent with CMP0177 policy ``NEW`` behavior,
+    # convert into a CMake-style path with forward-slashes (/) and normalize the path after then conversion.
+    cmake_path(SET LUA_INSTALL_PREFIX NORMALIZE "${LUA_INSTALL_PREFIX}")
+    cmake_path(SET LUA_INSTALL_LIBDIR NORMALIZE "${LUA_INSTALL_LIBDIR}")
+    cmake_path(SET LUA_INSTALL_LUADIR NORMALIZE "${LUA_INSTALL_LUADIR}")
+endif()
+
 set(DEFAULT_BUILD_TYPE "Release")
 
 if((NOT DEFINED CMAKE_BUILD_TYPE) OR ("${CMAKE_BUILD_TYPE} " STREQUAL " "))
@@ -82,12 +103,11 @@ endif()
 # OpenCV Lua
 # ===============
 if (WITH_LUA_ROCKS)
-    # Compute the installation prefix relative CMAKE_INSTALL_PREFIX.
-    string(REGEX REPLACE "/luarocks/rocks-([^/]+)/.+$" "/lua/\\1" LUA_MODULES_LIB "${CMAKE_INSTALL_PREFIX}")
-    if (EXISTS "${LUA_MODULES_LIB}/opencv_lua/devel")
-        list(APPEND CMAKE_PREFIX_PATH "${LUA_MODULES_LIB}/opencv_lua/devel")
+    if (LUA_INSTALL_PREFIX MATCHES "^(.*)/lib/luarocks/rocks-([^/]+)/.+$")
+        set(OpenCVLua_DIR "${CMAKE_MATCH_1}/lib/lua/${CMAKE_MATCH_2}/opencv_lua/devel/lib/cmake/OpenCVLua" CACHE PATH "The directory containing a CMake configuration file for OpenCVLua." FORCE)
+    else()
+        unset(OpenCVLua_DIR CACHE)
     endif()
-    unset(OpenCVLua_DIR CACHE)
 endif()
 
 find_package(OpenCVLua CONFIG REQUIRED)

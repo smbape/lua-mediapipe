@@ -968,7 +968,7 @@ class Parser {
         ]]);
 
         body.push(`
-            if (call_info.has(${ i })) {
+            if (overload_call.has(${ i })) {
                 ${ setter.split("\n").join(`\n${ " ".repeat(16) }`) };
             }
         `.trim().replace(/^ {12}/mg, "").replaceAll(newVal, field_name));

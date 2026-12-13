@@ -37,7 +37,7 @@ namespace LUA_MODULE_NAME {
 	// ================================
 
 	template<typename T>
-	inline void lua_push(lua_State* L, const absl::StatusOr<T>& status_or);
+	void lua_push(lua_State* L, const absl::StatusOr<T>& status_or);
 
 
 	// ================================
@@ -45,16 +45,16 @@ namespace LUA_MODULE_NAME {
 	// ================================
 
 	template<class T>
-	inline void lua_to(lua_State* L, int index, google::protobuf::RepeatedField<T>& out, bool& is_valid, size_t len = 0, bool loose = false);
+	void lua_to(lua_State* L, int index, google::protobuf::RepeatedField<T>& out, bool& is_valid, size_t len = 0, bool loose = false);
 
 	template<class T>
-	inline std::shared_ptr<google::protobuf::RepeatedField<T>> lua_to(lua_State* L, int index, google::protobuf::RepeatedField<T>* ptr, bool& is_valid, size_t len = 0, bool loose = false);
+	std::shared_ptr<google::protobuf::RepeatedField<T>> lua_to(lua_State* L, int index, google::protobuf::RepeatedField<T>* ptr, bool& is_valid, size_t len = 0, bool loose = false);
 
 	template<class T>
-	inline void lua_push(lua_State* L, google::protobuf::RepeatedField<T>&& vec);
+	void lua_push(lua_State* L, google::protobuf::RepeatedField<T>&& vec);
 
 	template<class T>
-	inline void lua_push(lua_State* L, const google::protobuf::RepeatedField<T>& vec);
+	void lua_push(lua_State* L, const google::protobuf::RepeatedField<T>& vec);
 
 
 	// ================================
@@ -62,14 +62,14 @@ namespace LUA_MODULE_NAME {
 	// ================================
 
 	template<class T>
-	inline void lua_to(lua_State* L, int index, google::protobuf::RepeatedPtrField<T>& out, bool& is_valid, size_t len = 0, bool loose = false);
+	void lua_to(lua_State* L, int index, google::protobuf::RepeatedPtrField<T>& out, bool& is_valid, size_t len = 0, bool loose = false);
 
 	template<class T>
-	inline std::shared_ptr<google::protobuf::RepeatedPtrField<T>> lua_to(lua_State* L, int index, google::protobuf::RepeatedPtrField<T>* ptr, bool& is_valid, size_t len = 0, bool loose = false);
+	std::shared_ptr<google::protobuf::RepeatedPtrField<T>> lua_to(lua_State* L, int index, google::protobuf::RepeatedPtrField<T>* ptr, bool& is_valid, size_t len = 0, bool loose = false);
 
 	template<class T>
-	inline void lua_push(lua_State* L, google::protobuf::RepeatedPtrField<T>&& vec);
+	void lua_push(lua_State* L, google::protobuf::RepeatedPtrField<T>&& vec);
 
 	template<class T>
-	inline void lua_push(lua_State* L, const google::protobuf::RepeatedPtrField<T>& vec);
+	void lua_push(lua_State* L, const google::protobuf::RepeatedPtrField<T>& vec);
 }
